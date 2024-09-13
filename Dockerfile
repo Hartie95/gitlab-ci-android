@@ -1,7 +1,7 @@
-FROM ubuntu:20.04
-MAINTAINER Jan Grewe <jan@faked.org>
+FROM ubuntu:24.04
+MAINTAINER Hartie95 <h95@faked.org>
 
-ENV VERSION_TOOLS "8512546"
+ENV VERSION_TOOLS "11479570"
 
 ENV ANDROID_SDK_ROOT "/sdk"
 # Keep alias for compatibility
@@ -9,20 +9,24 @@ ENV ANDROID_HOME "${ANDROID_SDK_ROOT}"
 ENV PATH "$PATH:${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:${ANDROID_SDK_ROOT}/platform-tools"
 ENV DEBIAN_FRONTEND noninteractive
 
-RUN apt-get -qq update \
- && apt-get install -qqy --no-install-recommends \
+RUN apt -qq update \
+ && apt install -qqy --no-install-recommends \
       bzip2 \
       curl \
       git-core \
       html2text \
-      openjdk-11-jdk \
+      openjdk-17-jdk \
       libc6-i386 \
       lib32stdc++6 \
-      lib32gcc1 \
+      lib32gcc-s1 \
       lib32ncurses6 \
       lib32z1 \
       unzip \
       locales \
+      gawk \
+      wget \
+      gnupg \
+      simpleproxy \
  && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 RUN locale-gen en_US.UTF-8
 ENV LANG='en_US.UTF-8' LANGUAGE='en_US:en' LC_ALL='en_US.UTF-8'
@@ -47,3 +51,10 @@ RUN mkdir -p /root/.android \
 
 ADD packages.txt /sdk
 RUN sdkmanager --package_file=/sdk/packages.txt
+
+# Add git-secret, can be used to handle some secrets more securely
+RUN echo 'deb https://gitsecret.jfrog.io/artifactory/git-secret-deb git-secret main' >> /etc/apt/sources.list
+RUN wget -qO - 'https://gitsecret.jfrog.io/artifactory/api/gpg/key/public' | apt-key add -
+RUN apt update -qq \
+  && apt install -qqy --no-install-recommends git-secret \
+  && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
