@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 MAINTAINER Hartie95 <h95@faked.org>
 
-ENV VERSION_TOOLS "11479570"
+ENV VERSION_TOOLS "13114758"
 
 ENV ANDROID_SDK_ROOT "/sdk"
 # Keep alias for compatibility
