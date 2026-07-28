@@ -1,7 +1,7 @@
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 MAINTAINER Hartie95 <h95@faked.org>
 
-ENV VERSION_TOOLS "13114758"
+ENV VERSION_TOOLS "15859902"
 
 ENV ANDROID_SDK_ROOT "/sdk"
 # Keep alias for compatibility
@@ -15,7 +15,7 @@ RUN apt -qq update \
       curl \
       git-core \
       html2text \
-      openjdk-17-jdk \
+      openjdk-21-jdk \
       libc6-i386 \
       lib32stdc++6 \
       lib32gcc-s1 \
@@ -27,6 +27,7 @@ RUN apt -qq update \
       wget \
       gnupg \
       simpleproxy \
+      jq \
  && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 RUN locale-gen en_US.UTF-8
 ENV LANG='en_US.UTF-8' LANGUAGE='en_US:en' LC_ALL='en_US.UTF-8'
@@ -53,8 +54,8 @@ ADD packages.txt /sdk
 RUN sdkmanager --package_file=/sdk/packages.txt
 
 # Add git-secret, can be used to handle some secrets more securely
-RUN echo 'deb https://gitsecret.jfrog.io/artifactory/git-secret-deb git-secret main' >> /etc/apt/sources.list
-RUN wget -qO - 'https://gitsecret.jfrog.io/artifactory/api/gpg/key/public' | apt-key add -
+RUN echo 'deb [signed-by=/etc/apt/keyrings/gitsecret.gpg] https://gitsecret.jfrog.io/artifactory/git-secret-deb git-secret main' >> /etc/apt/sources.list
+RUN wget -O- "https://gitsecret.jfrog.io/artifactory/api/gpg/key/public" | gpg --dearmor > /etc/apt/keyrings/gitsecret.gpg
 RUN apt update -qq \
   && apt install -qqy --no-install-recommends git-secret \
   && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
