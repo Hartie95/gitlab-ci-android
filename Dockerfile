@@ -15,7 +15,7 @@ RUN apt -qq update \
       curl \
       git-core \
       html2text \
-      openjdk-21-jdk \
+      openjdk-25-jdk \
       libc6-i386 \
       lib32stdc++6 \
       lib32gcc-s1 \
@@ -28,6 +28,7 @@ RUN apt -qq update \
       gnupg \
       simpleproxy \
       jq \
+      zip \
  && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 RUN locale-gen en_US.UTF-8
 ENV LANG='en_US.UTF-8' LANGUAGE='en_US:en' LC_ALL='en_US.UTF-8'
